@@ -1,5 +1,6 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_file
 from PIL import Image
+from io import BytesIO
 
 app = Flask(__name__)
 
@@ -44,13 +45,29 @@ def convert_image():
     # Create a Pillow Image object from the uploaded file
     image = Image.open(image_file)
 
-    # Return the image information as JSON
-    return jsonify({
-        "message": "Image opened successfully",
-        "format": image.format,
-        "mode": image.mode,
-        "size": image.size
-    })
+    # Convert JPEG images to RGB because JPEG does not support transparency
+    if output_type in ["jpg", "jpeg"]:
+      image = image.convert("RGB")
+
+    # Save the converted image in memory instead of creating a physical file
+    output = BytesIO()
+
+    # Pillow expects "JPEG" instead of "jpg"
+    save_format = "JPEG" if output_type in ["jpg", "jpeg"] else output_type.upper()
+
+    # Save the image using the requested format
+    image.save(output, format=save_format)
+
+    # Move the file pointer back to the beginnig of the in-memory file
+    output.seek(0)
+
+    # Send the converted image back to the user
+    return send_file(
+        output,
+        mimetype=f"image/{output_type}",
+        as_attachment=True,
+        download_name=f"converted_image.{output_type}"
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
