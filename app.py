@@ -13,10 +13,22 @@ def index():
     <p>Flask app with 3 routes:</p>
 
     <ul>
-        <li><strong>GET /</strong> - Shows user instructions</li>
-        <li><strong>POST /convert</strong> - Converts an image using Pillow</li>
-        <li><strong>POST /emojize</strong> - Converts emoji text to using the emoji package</li>
+        <li><strong>GET /</strong> - Displays user instructions for the API</li>
     </ul>
+
+    <h2>POST /convert</h2>
+    <p>Upload an image and specify the desired output format to convert the image.</p>
+
+    <p><strong>Supported output formats:</strong></p>
+    <ul>
+        <li>PNG</li>
+        <li>JPG</li>
+        <li>JPEG</li>
+        <li>WEBP</li>
+    </ul>
+
+    <h2>POST /emojize</h2>
+    <p>Send a JSON object with a <code>text</code> field to convert text to emojis. (e.g., <code>:rocket:</code> or <code>:heart:</code>) to receive the converted text with emojis.</p>
     """
 
 @app.route("/convert", methods=["POST"])
