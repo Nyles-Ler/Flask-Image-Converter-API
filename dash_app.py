@@ -31,6 +31,7 @@ fig = px.bar(
     amenity_counts,
     x="Amenity",
     y="Number of Complexes",
+    color="Number of Complexes",
     title="Number of Recreation Complexes by Amenity"
 )
 
