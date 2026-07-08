@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request, send_file
 from PIL import Image
 from io import BytesIO
+import emoji
 
 app = Flask(__name__)
 
@@ -68,6 +69,29 @@ def convert_image():
         as_attachment=True,
         download_name=f"converted_image.{output_type}"
     )
+
+@app.route("/emojize", methods=["POST"])
+def emojize_text():
+    # Get the JSON data sent by the user
+    data = request.get_json()
+
+    # Validate that the text was provided
+    if not data or "text" not in data:
+        return jsonify({
+            "error": "Please provide JSON with a text field"
+        }), 400
+
+    # Get the users text
+    user_text = data["text"]
+
+    # Convert the text to emoji using the emoji package
+    converted_text = emoji.emojize(user_text, language="alias")
+
+    # Return the original and converted text
+    return jsonify({
+        "original_text": user_text,
+        "converted_text": converted_text
+    })
 
 if __name__ == "__main__":
     app.run(debug=True)
